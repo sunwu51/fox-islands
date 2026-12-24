@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="main"]
+[ext_resource type="PackedScene" path="res://scenes/level.tscn" id="level"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.22, 0.52, 0.9, 1)
+sky_horizon_color = Color(0.76, 0.9, 0.98, 1)
+sky_curve = 0.18
+ground_bottom_color = Color(0.45, 0.7, 0.92, 1)
+ground_horizon_color = Color(0.76, 0.9, 0.98, 1)
+ground_curve = 0.12
+sun_angle_max = 12.0
+sun_curve = 0.1
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.75
+tonemap_mode = 2
+tonemap_white = 1.6
+ssao_enabled = true
+ssao_radius = 0.7
+ssao_intensity = 1.4
+glow_enabled = true
+glow_intensity = 0.35
+glow_hdr_threshold = 1.1
+fog_enabled = true
+fog_light_color = Color(0.72, 0.86, 0.97, 1)
+fog_density = 0.004
+fog_sky_affect = 0.0
+
+[node name="Main" type="Node3D"]
+process_mode = 3
+script = ExtResource("main")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.96, 0.62, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.25
+shadow_enabled = true
+shadow_blur = 1.2
+directional_shadow_max_distance = 70.0
+
+[node name="Level" parent="." instance=ExtResource("level")]
+process_mode = 1
+
+[node name="Player" parent="." instance=ExtResource("player")]
+process_mode = 1
+position = Vector3(0, 0.05, 3)
+
+[node name="HUD" parent="." instance=ExtResource("hud")]

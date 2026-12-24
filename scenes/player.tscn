@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="player"]
+[ext_resource type="Script" path="res://scripts/fox_visual.gd" id="visual"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="camera"]
+[ext_resource type="Script" path="res://scripts/drop_shadow.gd" id="drop_shadow"]
+[ext_resource type="PackedScene" path="res://assets/models/fox.glb" id="fox"]
+
+[sub_resource type="CapsuleShape3D" id="body"]
+radius = 0.38
+height = 1.5
+
+[sub_resource type="SphereShape3D" id="camera_shape"]
+radius = 0.2
+
+[sub_resource type="Gradient" id="shadow_gradient"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="shadow"]
+gradient = SubResource("shadow_gradient")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="PlaneMesh" id="shadow_mesh"]
+size = Vector2(1, 1)
+
+[sub_resource type="StandardMaterial3D" id="shadow_material"]
+resource_local_to_scene = true
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.05, 0.08, 0.12, 0.5)
+albedo_texture = SubResource("shadow")
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+floor_snap_length = 0.3
+platform_on_leave = 1
+script = ExtResource("player")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("body")
+
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("visual")
+
+[node name="Fox" parent="Model" instance=ExtResource("fox")]
+
+[node name="DropShadow" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("shadow_mesh")
+material_override = SubResource("shadow_material")
+script = ExtResource("drop_shadow")
+
+[node name="CameraRig" type="Node3D" parent="."]
+process_mode = 3
+physics_interpolation_mode = 2
+top_level = true
+script = ExtResource("camera")
+
+[node name="Arm" type="SpringArm3D" parent="CameraRig"]
+collision_mask = 1
+shape = SubResource("camera_shape")
+spring_length = 6.8
+margin = 0.1
+
+[node name="Camera" type="Camera3D" parent="CameraRig/Arm"]
+current = true
+fov = 65.0
+far = 300.0
